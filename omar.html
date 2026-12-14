@@ -27,29 +27,27 @@
 </head>
 <body>
   <h1>Send Marioumy…</h1>
-  <p>She gets an email the moment you tap.</p>
+  <p>She gets a phone notification the moment you tap.</p>
   <div class="row">
     <button data-what="hug" aria-label="Send her a hug"><svg viewBox="0 0 32 30" aria-hidden="true"><path d="M16 28S2 19.5 2 10.2A7.2 7.2 0 0 1 16 7.6 7.2 7.2 0 0 1 30 10.2C30 19.5 16 28 16 28Z" fill="#d95f7a"/></svg>a hug</button>
     <button data-what="kiss" aria-label="Send her a kiss"><svg viewBox="0 0 40 26" aria-hidden="true"><path d="M2 12C8 3 14 1 20 6C26 1 32 3 38 12C32 22 26 25 20 25S8 22 2 12Z" fill="#d94b6a"/><path d="M3 12C10 14.5 16 15.5 20 13.5C24 15.5 30 14.5 37 12" stroke="#a8324f" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>a kiss</button>
   </div>
   <p id="status" aria-live="polite"></p>
 <script>
-const HER_KEY = "11fee018-c453-410b-90b2-1acc55e933d3"; // Web3Forms access key made with Marioumy's email
+const HER_TOPIC = "garden-m-051e99eef7fd8274"; // her ntfy channel (random so nobody guesses it)
 const GARDEN = "https://omarabughaly27224-collab.github.io/for-marioumy/";
 const status = document.getElementById("status");
-const LINES = { hug: "Omar just sent you a hug. A big, long one.", kiss: "Omar just sent you a kiss. Mwah." };
+const LINES = { hug: "A big, long one. Tap to open your garden.", kiss: "Mwah. Tap to open your garden." };
 document.querySelectorAll("button").forEach((b) => b.addEventListener("click", async () => {
-  if (!HER_KEY) { status.textContent = "Not set up yet: her key is missing."; return; }
   const what = b.dataset.what;
   b.disabled = true; status.textContent = "Sending…";
   try {
-    const r = await fetch("https://api.web3forms.com/submit", {
-      method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ access_key: HER_KEY, subject: `Omar sent you a ${what}`, from_name: "Omar", message: `${LINES[what]}\n\nYour garden: ${GARDEN}` }),
+    const r = await fetch("https://ntfy.sh/" + HER_TOPIC, {
+      method: "POST", body: LINES[what],
+      headers: { Title: `Omar sent you a ${what}`, Tags: what === "kiss" ? "kiss" : "hugging_face", Click: GARDEN },
     });
-    const j = await r.json();
-    status.textContent = j.success ? `Sent! She got your ${what}.` : `Couldn't send: ${j.message || r.status}`;
-  } catch { status.textContent = "Couldn't send. Check your internet and try again."; }
+    status.textContent = r.ok ? `Sent! Your ${what} is on its way.` : `Couldn't send (error ${r.status}). Try again in a minute.`;
+  } catch { status.textContent = "Couldn't reach ntfy. Try again in a minute."; }
   setTimeout(() => { b.disabled = false; }, 1500);
 }));
 </script>

@@ -128,6 +128,8 @@
   }
   @keyframes unfold { from { transform: scaleY(0) rotate(2deg); opacity: 0; } }
 
+  .steps { text-align: left; max-width: 300px; margin: 0 auto 16px; padding-left: 22px; color: var(--soft); }
+  .topic { font-family: ui-monospace, Consolas, monospace; font-size: .95rem; word-break: break-all; }
   /* mood */
   .moods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .moods button {
@@ -256,6 +258,18 @@
       <button id="kiss" class="hold" aria-label="Send me a kiss"><svg viewBox="0 0 40 26"><use href="#lips"/></svg><span>tap me</span></button>
     </div>
     <p class="msg" id="kiss-msg" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-ntfy">
+    <span class="tag">from me to you</span>
+    <h2 id="h-ntfy">Get mine on your phone</h2>
+    <p class="sub">I can send you hugs and kisses too. To get them as notifications:</p>
+    <ol class="steps">
+      <li>Install the free <b>ntfy</b> app.</li>
+      <li>Tap <b>+</b> and subscribe to this channel:</li>
+    </ol>
+    <button class="btn ghost topic" id="topic-copy" aria-label="Copy channel name">garden-m-051e99eef7fd8274</button>
+    <p class="msg" id="topic-msg" aria-live="polite"></p>
   </section>
 
   <section class="card" aria-labelledby="h-mood">
@@ -433,13 +447,12 @@ const flowerSvg = (k) => `<svg viewBox="0 0 40 40" aria-hidden="true"><use href=
 $("hero-flowers").innerHTML = ["daisy", "rose", "sunflower", "peony", "lavender"].map(flowerSvg).join("");
 
 /* ---------- tap for hug / kiss ---------- */
-// Email alert on each tap. Empty = off. shortcut: one email per tap, add a cooldown if it floods your inbox.
-const NOTIFY_KEY = "061cae37-2a91-4581-9eca-d3b64bf19839"; // Web3Forms access key: can only email Omar
+// Phone alert to Omar on each tap (ntfy.sh, free). Anyone with the channel name can read it, so it's random.
+const OMAR_TOPIC = "garden-o-cf4b6929a6963d2c";
 function notify(what) {
-  if (!NOTIFY_KEY) return;
-  fetch("https://api.web3forms.com/submit", {
-    method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ access_key: NOTIFY_KEY, subject: `Marioumy sent you a ${what}`, from_name: "Marioumy's garden", message: `She just tapped the ${what} button (${new Date().toLocaleString()}).` }),
+  fetch("https://ntfy.sh/" + OMAR_TOPIC, {
+    method: "POST", body: `She just tapped the ${what} button.`,
+    headers: { Title: `Marioumy sent you a ${what}`, Tags: what === "kiss" ? "kiss" : "hugging_face" },
   }).catch(() => {});
 }
 function makeHold(id, lines, ids, what) {
@@ -582,6 +595,12 @@ $("moods").addEventListener("click", (e) => {
   $("mood-out").innerHTML = `<div class="note mood-note"><svg class="beat" viewBox="0 0 32 30" aria-hidden="true"><use href="#heart"/></svg>${MOODS[b.dataset.i][2]}</div>`;
 });
 
+
+$("topic-copy").addEventListener("click", () => {
+  navigator.clipboard?.writeText($("topic-copy").textContent).then(
+    () => { $("topic-msg").textContent = "Copied. Paste it in ntfy."; },
+    () => { $("topic-msg").textContent = "Long-press the name to copy it."; });
+});
 
 /* ---------- polaroids ---------- */
 $("wall").innerHTML = MEMORIES.map(([cap, back], i) =>
