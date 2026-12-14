@@ -81,10 +81,11 @@
   /* hug */
   .hug-wrap { position: relative; width: 190px; height: 190px; margin: 6px auto 0; }
   .hug-wrap svg.ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+  .hug-wrap svg.ring circle { transition: stroke-dashoffset .5s ease; }
   .hold {
     position: absolute; inset: 22px; border-radius: 50%; border: 0; background: #fde8ec;
-    display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
-    transform: scale(var(--s, 1)); box-shadow: inset 0 0 0 2px rgba(217, 95, 122, .25);
+    display: grid; place-items: center; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    transform: scale(var(--s, 1)); transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); box-shadow: inset 0 0 0 2px rgba(217, 95, 122, .25);
   }
   .hold svg { width: 70px; height: 70px; pointer-events: none; }
   .hold span { position: absolute; bottom: 22px; font-size: .78rem; font-weight: 700; color: var(--rose); pointer-events: none; }
@@ -232,13 +233,13 @@
   <section class="card" aria-labelledby="h-hug">
     <span class="tag">first things first</span>
     <h2 id="h-hug">A hug from me</h2>
-    <p class="sub">Press and hold the heart until it fills up.</p>
+    <p class="sub">Tap the heart. As many times as you want.</p>
     <div class="hug-wrap">
       <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
         <circle cx="50" cy="50" r="46" fill="none" stroke="#f3d3da" stroke-width="5"/>
         <circle id="hug-ring" cx="50" cy="50" r="46" fill="none" stroke="#d95f7a" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
       </svg>
-      <button id="hug" class="hold" aria-label="Hold for a hug"><svg><use href="#heart"/></svg><span>hold me</span></button>
+      <button id="hug" class="hold" aria-label="Send me a hug"><svg><use href="#heart"/></svg><span>tap me</span></button>
     </div>
     <p class="msg" id="hug-msg" aria-live="polite"></p>
   </section>
@@ -246,13 +247,13 @@
   <section class="card" aria-labelledby="h-kiss">
     <span class="tag">and one more</span>
     <h2 id="h-kiss">A kiss from me</h2>
-    <p class="sub">Same thing: hold until it fills.</p>
+    <p class="sub">Tap for one. Tap again for more.</p>
     <div class="hug-wrap">
       <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
         <circle cx="50" cy="50" r="46" fill="none" stroke="#f3d3da" stroke-width="5"/>
         <circle id="kiss-ring" cx="50" cy="50" r="46" fill="none" stroke="#c9405f" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
       </svg>
-      <button id="kiss" class="hold" aria-label="Hold for a kiss"><svg viewBox="0 0 40 26"><use href="#lips"/></svg><span>hold me</span></button>
+      <button id="kiss" class="hold" aria-label="Send me a kiss"><svg viewBox="0 0 40 26"><use href="#lips"/></svg><span>tap me</span></button>
     </div>
     <p class="msg" id="kiss-msg" aria-live="polite"></p>
   </section>
@@ -431,46 +432,30 @@ $("defs").insertAdjacentHTML("beforeend", Object.entries(FLOWERS).map(([k, [, sv
 const flowerSvg = (k) => `<svg viewBox="0 0 40 40" aria-hidden="true"><use href="#f-${k}"/></svg>`;
 $("hero-flowers").innerHTML = ["daisy", "rose", "sunflower", "peony", "lavender"].map(flowerSvg).join("");
 
-/* ---------- hold to hug / kiss ---------- */
-// Email alert on each completed hold. Empty = off. shortcut: one email per hold, add a cooldown if it floods your inbox.
+/* ---------- tap for hug / kiss ---------- */
+// Email alert on each tap. Empty = off. shortcut: one email per tap, add a cooldown if it floods your inbox.
 const NOTIFY_URL = "";
 function notify(what) {
   if (!NOTIFY_URL) return;
   fetch(NOTIFY_URL, {
     method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ _subject: `Marioumy sent you a ${what}`, message: `She just held the ${what} button (${new Date().toLocaleString()}).`, _template: "box" }),
+    body: JSON.stringify({ _subject: `Marioumy sent you a ${what}`, message: `She just tapped the ${what} button (${new Date().toLocaleString()}).`, _template: "box" }),
   }).catch(() => {});
 }
 function makeHold(id, lines, ids, what) {
   const btn = $(id), ring = $(id + "-ring"), msg = $(id + "-msg");
-  let hp = 0, holding = false, done = false, running = false, last = 0, count = 0;
-  const paint = () => { ring.style.strokeDashoffset = 1 - hp; btn.style.setProperty("--s", 1 + hp * 0.15); };
-  function loop(t) {
-    const dt = last ? Math.min(0.25, (t - last) / 1000) : 0; last = t;
-    if (done) { running = false; return; }
-    hp = Math.max(0, Math.min(1, hp + (holding ? dt / 1.8 : -dt / 0.6)));
-    paint();
-    if (hp >= 1) return finish();
-    if (holding || hp > 0) requestAnimationFrame(loop); else running = false;
-  }
-  const kick = () => { if (!running) { running = true; last = 0; requestAnimationFrame(loop); } };
-  const start = () => { if (done) return; holding = true; msg.textContent = "Keep holding…"; kick(); };
-  const stop = () => { holding = false; if (!done && hp < 1) msg.textContent = hp > 0 ? "Don't let go yet." : ""; kick(); };
-  function finish() {
-    done = true; running = false; holding = false;
+  let done = false, count = 0;
+  btn.addEventListener("click", () => {
+    if (done) return; done = true;
+    ring.style.strokeDashoffset = 0; btn.style.setProperty("--s", 1.12);
     msg.textContent = lines[count++ % lines.length];
     burst(btn, ids); notify(what);
-    setTimeout(() => { done = false; hp = 0; paint(); }, 2600);
-  }
-  btn.addEventListener("pointerdown", (e) => { try { btn.setPointerCapture(e.pointerId); } catch {} start(); });
-  ["pointerup", "pointercancel", "lostpointercapture"].forEach((ev) => btn.addEventListener(ev, stop));
-  btn.addEventListener("contextmenu", (e) => e.preventDefault());
-  btn.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); start(); } });
-  btn.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") stop(); });
-  return { loop: (t) => loop(t), start, stop, get hp() { return hp; } }; // handles kept for testing
+    setTimeout(() => { btn.style.setProperty("--s", 1); }, 300);
+    setTimeout(() => { done = false; ring.style.strokeDashoffset = 1; }, 1400);
+  });
 }
-const hugHold = makeHold("hug", HUG_LINES, ["heart", "f-daisy", "f-rose", "f-peony"], "hug");
-const kissHold = makeHold("kiss", KISS_LINES, ["lips", "heart", "f-rose"], "kiss");
+makeHold("hug", HUG_LINES, ["heart", "f-daisy", "f-rose", "f-peony"], "hug");
+makeHold("kiss", KISS_LINES, ["lips", "heart", "f-rose"], "kiss");
 
 function burst(el, ids) {
   if (reduce) return;
