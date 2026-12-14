@@ -434,12 +434,12 @@ $("hero-flowers").innerHTML = ["daisy", "rose", "sunflower", "peony", "lavender"
 
 /* ---------- tap for hug / kiss ---------- */
 // Email alert on each tap. Empty = off. shortcut: one email per tap, add a cooldown if it floods your inbox.
-const NOTIFY_URL = "";
+const NOTIFY_KEY = "061cae37-2a91-4581-9eca-d3b64bf19839"; // Web3Forms access key: can only email Omar
 function notify(what) {
-  if (!NOTIFY_URL) return;
-  fetch(NOTIFY_URL, {
+  if (!NOTIFY_KEY) return;
+  fetch("https://api.web3forms.com/submit", {
     method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ _subject: `Marioumy sent you a ${what}`, message: `She just tapped the ${what} button (${new Date().toLocaleString()}).`, _template: "box" }),
+    body: JSON.stringify({ access_key: NOTIFY_KEY, subject: `Marioumy sent you a ${what}`, from_name: "Marioumy's garden", message: `She just tapped the ${what} button (${new Date().toLocaleString()}).` }),
   }).catch(() => {});
 }
 function makeHold(id, lines, ids, what) {
