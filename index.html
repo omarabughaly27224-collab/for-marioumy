@@ -81,13 +81,13 @@
   /* hug */
   .hug-wrap { position: relative; width: 190px; height: 190px; margin: 6px auto 0; }
   .hug-wrap svg.ring { position: absolute; inset: 0; transform: rotate(-90deg); }
-  #hug {
+  .hold {
     position: absolute; inset: 22px; border-radius: 50%; border: 0; background: #fde8ec;
     display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
     transform: scale(var(--s, 1)); box-shadow: inset 0 0 0 2px rgba(217, 95, 122, .25);
   }
-  #hug svg { width: 70px; height: 70px; pointer-events: none; }
-  #hug span { position: absolute; bottom: 22px; font-size: .78rem; font-weight: 700; color: var(--rose); pointer-events: none; }
+  .hold svg { width: 70px; height: 70px; pointer-events: none; }
+  .hold span { position: absolute; bottom: 22px; font-size: .78rem; font-weight: 700; color: var(--rose); pointer-events: none; }
   .burst { position: fixed; width: 30px; height: 30px; pointer-events: none; z-index: 20; animation: burst 1.6s cubic-bezier(.2, .7, .3, 1) forwards; }
   @keyframes burst { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
 
@@ -206,6 +206,7 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
   <symbol id="heart" viewBox="0 0 32 30"><path d="M16 28S2 19.5 2 10.2A7.2 7.2 0 0 1 16 7.6 7.2 7.2 0 0 1 30 10.2C30 19.5 16 28 16 28Z" fill="#d95f7a"/></symbol>
   <symbol id="petal" viewBox="0 0 40 40"><path d="M20 3C31 11 31 28 20 37C9 28 9 11 20 3Z" fill="currentColor"/><path d="M20 8V32" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/></symbol>
+  <symbol id="lips" viewBox="0 0 40 26"><path d="M2 12C8 3 14 1 20 6C26 1 32 3 38 12C32 22 26 25 20 25S8 22 2 12Z" fill="#d94b6a"/><path d="M3 12C10 14.5 16 15.5 20 13.5C24 15.5 30 14.5 37 12" stroke="#a8324f" stroke-width="1.6" fill="none" stroke-linecap="round"/></symbol>
   <symbol id="bfly" viewBox="0 0 40 40">
     <path class="wing l" d="M20 20C14 6 2 6 4 16c1 5 8 6 16 4ZM20 21c-8 0-13 4-11 9 2 4 8 1 11-9Z" fill="currentColor"/>
     <path class="wing r" d="M20 20c6-14 18-14 16-4-1 5-8 6-16 4Zm0 1c8 0 13 4 11 9-2 4-8 1-11-9Z" fill="currentColor"/>
@@ -237,9 +238,23 @@
         <circle cx="50" cy="50" r="46" fill="none" stroke="#f3d3da" stroke-width="5"/>
         <circle id="hug-ring" cx="50" cy="50" r="46" fill="none" stroke="#d95f7a" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
       </svg>
-      <button id="hug" aria-label="Hold for a hug"><svg><use href="#heart"/></svg><span>hold me</span></button>
+      <button id="hug" class="hold" aria-label="Hold for a hug"><svg><use href="#heart"/></svg><span>hold me</span></button>
     </div>
     <p class="msg" id="hug-msg" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-kiss">
+    <span class="tag">and one more</span>
+    <h2 id="h-kiss">A kiss from me</h2>
+    <p class="sub">Same thing: hold until it fills.</p>
+    <div class="hug-wrap">
+      <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="#f3d3da" stroke-width="5"/>
+        <circle id="kiss-ring" cx="50" cy="50" r="46" fill="none" stroke="#c9405f" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+      </svg>
+      <button id="kiss" class="hold" aria-label="Hold for a kiss"><svg viewBox="0 0 40 26"><use href="#lips"/></svg><span>hold me</span></button>
+    </div>
+    <p class="msg" id="kiss-msg" aria-live="polite"></p>
   </section>
 
   <section class="card" aria-labelledby="h-mood">
@@ -351,6 +366,12 @@ const HUG_LINES = [
   "That one was extra tight. Feel better?",
   "Unlimited hugs. Take as many as you want.",
 ];
+const KISS_LINES = [
+  "Kiss delivered. Right on the cheek.",
+  "Mwah! Another one, sent.",
+  "That one was on the forehead. The sweetest kind.",
+  "Kisses are unlimited too, you know.",
+];
 const COMPLIMENTS = [
   "You make everything around you prettier.",
   "Your smile fixes my whole day.",
@@ -410,32 +431,46 @@ $("defs").insertAdjacentHTML("beforeend", Object.entries(FLOWERS).map(([k, [, sv
 const flowerSvg = (k) => `<svg viewBox="0 0 40 40" aria-hidden="true"><use href="#f-${k}"/></svg>`;
 $("hero-flowers").innerHTML = ["daisy", "rose", "sunflower", "peony", "lavender"].map(flowerSvg).join("");
 
-/* ---------- hold to hug ---------- */
-let hp = 0, holding = false, hugDone = false, hugRunning = false, hugLast = 0, hugCount = 0;
-const hug = $("hug"), ring = $("hug-ring");
-function paintHug() { ring.style.strokeDashoffset = 1 - hp; hug.style.setProperty("--s", 1 + hp * 0.15); }
-function hugLoop(t) {
-  const dt = hugLast ? Math.min(0.25, (t - hugLast) / 1000) : 0; hugLast = t;
-  if (hugDone) { hugRunning = false; return; }
-  hp = Math.max(0, Math.min(1, hp + (holding ? dt / 1.8 : -dt / 0.6)));
-  paintHug();
-  if (hp >= 1) return hugged();
-  if (holding || hp > 0) requestAnimationFrame(hugLoop); else hugRunning = false;
+/* ---------- hold to hug / kiss ---------- */
+// Email alert on each completed hold. Empty = off. shortcut: one email per hold, add a cooldown if it floods your inbox.
+const NOTIFY_URL = "";
+function notify(what) {
+  if (!NOTIFY_URL) return;
+  fetch(NOTIFY_URL, {
+    method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ _subject: `Marioumy sent you a ${what}`, message: `She just held the ${what} button (${new Date().toLocaleString()}).`, _template: "box" }),
+  }).catch(() => {});
 }
-function kickHug() { if (!hugRunning) { hugRunning = true; hugLast = 0; requestAnimationFrame(hugLoop); } }
-function hugStart() { if (hugDone) return; holding = true; $("hug-msg").textContent = "Keep holding…"; kickHug(); }
-function hugStop() { holding = false; if (!hugDone && hp < 1) $("hug-msg").textContent = hp > 0 ? "Don't let go yet." : ""; kickHug(); }
-function hugged() {
-  hugDone = true; hugRunning = false; holding = false;
-  $("hug-msg").textContent = HUG_LINES[hugCount++ % HUG_LINES.length];
-  burst(hug, ["heart", "f-daisy", "f-rose", "f-peony"]);
-  setTimeout(() => { hugDone = false; hp = 0; paintHug(); }, 2600);
+function makeHold(id, lines, ids, what) {
+  const btn = $(id), ring = $(id + "-ring"), msg = $(id + "-msg");
+  let hp = 0, holding = false, done = false, running = false, last = 0, count = 0;
+  const paint = () => { ring.style.strokeDashoffset = 1 - hp; btn.style.setProperty("--s", 1 + hp * 0.15); };
+  function loop(t) {
+    const dt = last ? Math.min(0.25, (t - last) / 1000) : 0; last = t;
+    if (done) { running = false; return; }
+    hp = Math.max(0, Math.min(1, hp + (holding ? dt / 1.8 : -dt / 0.6)));
+    paint();
+    if (hp >= 1) return finish();
+    if (holding || hp > 0) requestAnimationFrame(loop); else running = false;
+  }
+  const kick = () => { if (!running) { running = true; last = 0; requestAnimationFrame(loop); } };
+  const start = () => { if (done) return; holding = true; msg.textContent = "Keep holding…"; kick(); };
+  const stop = () => { holding = false; if (!done && hp < 1) msg.textContent = hp > 0 ? "Don't let go yet." : ""; kick(); };
+  function finish() {
+    done = true; running = false; holding = false;
+    msg.textContent = lines[count++ % lines.length];
+    burst(btn, ids); notify(what);
+    setTimeout(() => { done = false; hp = 0; paint(); }, 2600);
+  }
+  btn.addEventListener("pointerdown", (e) => { try { btn.setPointerCapture(e.pointerId); } catch {} start(); });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach((ev) => btn.addEventListener(ev, stop));
+  btn.addEventListener("contextmenu", (e) => e.preventDefault());
+  btn.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); start(); } });
+  btn.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") stop(); });
+  return { loop: (t) => loop(t), start, stop, get hp() { return hp; } }; // handles kept for testing
 }
-hug.addEventListener("pointerdown", (e) => { try { hug.setPointerCapture(e.pointerId); } catch {} hugStart(); });
-["pointerup", "pointercancel", "lostpointercapture"].forEach((ev) => hug.addEventListener(ev, hugStop));
-hug.addEventListener("contextmenu", (e) => e.preventDefault());
-hug.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); hugStart(); } });
-hug.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") hugStop(); });
+const hugHold = makeHold("hug", HUG_LINES, ["heart", "f-daisy", "f-rose", "f-peony"], "hug");
+const kissHold = makeHold("kiss", KISS_LINES, ["lips", "heart", "f-rose"], "kiss");
 
 function burst(el, ids) {
   if (reduce) return;
@@ -444,7 +479,7 @@ function burst(el, ids) {
     const a = rand(0, Math.PI * 2), d = rand(80, 190);
     const s = document.createElement("div");
     s.className = "burst";
-    s.innerHTML = `<svg viewBox="${ids[i % ids.length] === "heart" ? "0 0 32 30" : "0 0 40 40"}" width="100%" height="100%"><use href="#${ids[i % ids.length]}"/></svg>`;
+    s.innerHTML = `<svg viewBox="${{ heart: "0 0 32 30", lips: "0 0 40 26" }[ids[i % ids.length]] || "0 0 40 40"}" width="100%" height="100%"><use href="#${ids[i % ids.length]}"/></svg>`;
     s.style.cssText = `left:${cx - 15}px;top:${cy - 15}px;--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px;--r:${rand(-180, 180)}deg`;
     document.body.appendChild(s);
     setTimeout(() => s.remove(), 1700);
