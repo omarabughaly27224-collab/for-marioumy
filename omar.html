@@ -44,7 +44,7 @@ document.querySelectorAll("button").forEach((b) => b.addEventListener("click", a
   try {
     const r = await fetch("https://ntfy.sh/" + HER_TOPIC, {
       method: "POST", body: LINES[what],
-      headers: { Title: `Omar sent you a ${what}`, Tags: what === "kiss" ? "kiss" : "hugging_face", Click: GARDEN },
+      headers: { Title: `YOUR MAN sent you a ${what}`, Tags: what === "kiss" ? "kiss" : "hugging_face", Click: GARDEN },
     });
     status.textContent = r.ok ? `Sent! Your ${what} is on its way.` : `Couldn't send (error ${r.status}). Try again in a minute.`;
   } catch { status.textContent = "Couldn't reach ntfy. Try again in a minute."; }
