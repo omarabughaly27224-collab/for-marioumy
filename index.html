@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A little garden for Marioumy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fbf6ea; --paper: #fffdf6; --ink: #2f3d2c; --soft: #5b6b55;
+    --sage: #7d9a6f; --leaf: #5f8a4f; --sun: #f4c96b; --rose: #d95f7a; --lilac: #a991c9;
+    --shadow: 0 10px 30px rgba(73, 88, 58, .14);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--ink); font: 17px/1.6 "Nunito", system-ui, sans-serif;
+    background:
+      radial-gradient(60vmax 45vmax at 85% -5%, rgba(244, 201, 107, .45), transparent 70%),
+      radial-gradient(50vmax 40vmax at -10% 30%, rgba(185, 205, 176, .45), transparent 70%),
+      var(--cream);
+    overflow-x: hidden;
+  }
+  h1, h2 { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; line-height: 1.15; margin: 0; }
+  h1 { font-size: clamp(2.6rem, 11vw, 4rem); }
+  h2 { font-size: clamp(1.8rem, 7vw, 2.4rem); }
+  em { font-family: "Cormorant Garamond", Georgia, serif; font-style: italic; font-size: 1.2em; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px; }
+  main { max-width: 560px; margin: 0 auto; padding: 0 18px 0; }
+
+  /* hero */
+  .hero { min-height: 92vh; display: grid; place-content: center; text-align: center; gap: 14px; padding: 40px 0; position: relative; }
+  .hero p { margin: 0 auto; max-width: 30ch; color: var(--soft); font-size: 1.1rem; }
+  .hero .sig { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 1.4rem; color: var(--rose); }
+  .hint { margin-top: 26px; font-size: .9rem; color: var(--soft); animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(6px); } }
+  .hero-flowers { display: flex; justify-content: center; gap: 6px; }
+  .hero-flowers svg { width: 44px; height: 44px; animation: sway 4s ease-in-out infinite; transform-origin: 50% 100%; }
+  .hero-flowers svg:nth-child(2) { animation-delay: -1s; } .hero-flowers svg:nth-child(3) { animation-delay: -2s; }
+  .hero-flowers svg:nth-child(4) { animation-delay: -3s; } .hero-flowers svg:nth-child(5) { animation-delay: -1.5s; }
+  @keyframes sway { 50% { transform: rotate(-8deg); } }
+
+  /* butterflies */
+  .sky { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+  .bfly { position: absolute; width: 34px; height: 34px; top: 0; left: 0; }
+  .bfly svg { width: 100%; height: 100%; }
+  .bfly .wing { animation: flap .35s ease-in-out infinite alternate; transform-origin: 50% 50%; transform-box: fill-box; }
+  .bfly .wing.r { transform-origin: 0% 50%; } .bfly .wing.l { transform-origin: 100% 50%; }
+  @keyframes flap { to { transform: scaleX(.25); } }
+  .b1 { animation: fly1 26s linear infinite; } .b2 { animation: fly2 32s linear infinite -10s; } .b3 { animation: fly1 38s linear infinite -22s reverse; }
+  @keyframes fly1 {
+    0% { transform: translate(-10vw, 70vh) rotate(10deg); } 25% { transform: translate(30vw, 40vh) rotate(-8deg); }
+    50% { transform: translate(60vw, 55vh) rotate(12deg); } 75% { transform: translate(85vw, 20vh) rotate(-6deg); }
+    100% { transform: translate(110vw, 35vh) rotate(8deg); }
+  }
+  @keyframes fly2 {
+    0% { transform: translate(110vw, 20vh) rotate(-10deg); } 30% { transform: translate(70vw, 50vh) rotate(8deg); }
+    60% { transform: translate(35vw, 15vh) rotate(-12deg); } 100% { transform: translate(-10vw, 60vh) rotate(6deg); }
+  }
+
+  /* cards */
+  section.card {
+    background: var(--paper); border-radius: 22px; box-shadow: var(--shadow); padding: 28px 22px 30px;
+    margin: 0 0 34px; text-align: center; position: relative;
+    border: 1px solid rgba(125, 154, 111, .25);
+  }
+  section.card > p.sub { color: var(--soft); margin: 6px auto 18px; max-width: 34ch; }
+  .tag { display: inline-block; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--sage); font-weight: 700; margin-bottom: 6px; }
+  .btn {
+    min-height: 48px; padding: 10px 24px; border-radius: 999px; border: 0; background: var(--leaf); color: #fff;
+    font-weight: 700; box-shadow: 0 6px 16px rgba(95, 138, 79, .3); transition: transform .15s ease, background .2s;
+  }
+  .btn:hover { background: #4f7742; } .btn:active { transform: scale(.96); }
+  .btn.ghost { background: transparent; color: var(--leaf); box-shadow: inset 0 0 0 2px var(--leaf); }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .msg { min-height: 1.6em; margin: 14px auto 0; max-width: 32ch; font-weight: 700; color: var(--rose); }
+
+  /* hug */
+  .hug-wrap { position: relative; width: 190px; height: 190px; margin: 6px auto 0; }
+  .hug-wrap svg.ring { position: absolute; inset: 0; transform: rotate(-90deg); }
+  #hug {
+    position: absolute; inset: 22px; border-radius: 50%; border: 0; background: #fde8ec;
+    display: grid; place-items: center; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+    transform: scale(var(--s, 1)); box-shadow: inset 0 0 0 2px rgba(217, 95, 122, .25);
+  }
+  #hug svg { width: 70px; height: 70px; pointer-events: none; }
+  #hug span { position: absolute; bottom: 22px; font-size: .78rem; font-weight: 700; color: var(--rose); pointer-events: none; }
+  .burst { position: fixed; width: 30px; height: 30px; pointer-events: none; z-index: 20; animation: burst 1.6s cubic-bezier(.2, .7, .3, 1) forwards; }
+  @keyframes burst { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
+
+  /* bouquet */
+  .bq-stage { width: 100%; max-width: 320px; margin: 0 auto; display: block; }
+  .bq-stage .pop { animation: pop .45s cubic-bezier(.3, 1.6, .5, 1); transform-box: fill-box; transform-origin: center; }
+  @keyframes pop { from { transform: scale(0); } }
+  .palette { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 14px; }
+  .palette button {
+    min-height: 74px; border-radius: 16px; border: 2px solid rgba(125, 154, 111, .25); background: #fbf8ef;
+    display: grid; justify-items: center; align-content: center; gap: 2px; font-size: .82rem; font-weight: 700; color: var(--soft);
+    transition: transform .15s, border-color .2s;
+  }
+  .palette button:hover { border-color: var(--sage); } .palette button:active { transform: scale(.94); }
+  .palette svg { width: 38px; height: 38px; }
+  .wraps { display: flex; justify-content: center; gap: 12px; align-items: center; margin-bottom: 16px; color: var(--soft); font-size: .9rem; }
+  .wraps button { width: 44px; height: 44px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px rgba(0, 0, 0, .08); }
+  .wraps button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--leaf); }
+  .row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .gift-card {
+    margin: 18px auto 0; max-width: 300px; padding: 18px; border-radius: 6px; background: #fff;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, .1); transform: rotate(-2deg); font-family: "Cormorant Garamond", serif;
+    font-size: 1.35rem; font-style: italic; line-height: 1.35; animation: rise .6s ease both;
+  }
+  .gift-card b { display: block; margin-top: 8px; color: var(--rose); }
+  @keyframes rise { from { opacity: 0; transform: translateY(20px) rotate(-2deg); } }
+
+  /* jar */
+  #jar { border: 0; background: none; padding: 0; width: 170px; margin: 0 auto; display: block; }
+  #jar svg { width: 100%; display: block; }
+  #jar.shake { animation: shake .6s ease; }
+  @keyframes shake { 20% { transform: rotate(-9deg); } 40% { transform: rotate(8deg); } 60% { transform: rotate(-6deg); } 80% { transform: rotate(4deg); } }
+  .note {
+    margin: 16px auto 0; max-width: 320px; padding: 18px 20px; background: #fff6c9; border-radius: 4px;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .1); font-family: "Cormorant Garamond", serif; font-style: italic;
+    font-size: 1.4rem; line-height: 1.35; animation: unfold .5s ease both; transform-origin: top;
+  }
+  @keyframes unfold { from { transform: scaleY(0) rotate(2deg); opacity: 0; } }
+
+  /* mood */
+  .moods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .moods button {
+    min-height: 72px; border-radius: 16px; border: 2px solid rgba(125, 154, 111, .25); background: #fbf8ef;
+    display: grid; justify-items: center; align-content: center; gap: 2px; font-weight: 700; color: var(--soft); font-size: .9rem;
+    transition: transform .15s, border-color .2s, background .2s;
+  }
+  .moods button span { font-size: 1.6rem; line-height: 1; }
+  .moods button:active { transform: scale(.94); }
+  .moods button[aria-pressed="true"] { border-color: var(--rose); background: #fde8ec; color: var(--ink); }
+  .mood-note { background: #fde8ec; font-size: 1.3rem; }
+  .mood-note .beat { display: block; width: 30px; margin: 0 auto 8px; animation: beat 1.1s ease-in-out infinite; }
+  @keyframes beat { 15% { transform: scale(1.25); } 30% { transform: scale(1); } 45% { transform: scale(1.15); } 60% { transform: scale(1); } }
+
+  /* plant */
+  .plant { width: min(240px, 70vw); display: block; margin: 0 auto 14px; overflow: visible; }
+  .plant .seed, .plant .leaf, .plant .bud, .plant .bloom { transform-box: fill-box; transform: scale(0); transition: transform .8s cubic-bezier(.3, 1.5, .5, 1); }
+  .plant .seed { transform-origin: center; } .plant .bud, .plant .bloom { transform-origin: center; }
+  .plant .leaf.l { transform-origin: right center; } .plant .leaf.r { transform-origin: left center; }
+  .plant .stem { stroke-dashoffset: 1; transition: stroke-dashoffset 1.1s ease; }
+  .plant[data-stage="1"] .seed { transform: scale(1); }
+  .plant[data-stage="2"] .stem { stroke-dashoffset: .6; }
+  .plant[data-stage="2"] .leaf.l, .plant[data-stage="3"] .leaf, .plant[data-stage="4"] .leaf { transform: scale(1); }
+  .plant[data-stage="3"] .stem, .plant[data-stage="4"] .stem { stroke-dashoffset: 0; }
+  .plant[data-stage="3"] .bud { transform: scale(1); }
+  .plant[data-stage="4"] .bloom { transform: scale(1); transition-delay: .2s; }
+  .plant .drop { opacity: 0; }
+  .plant.watering .drop { animation: drip .8s ease-in; }
+  .plant.watering .drop:nth-child(2) { animation-delay: .15s; } .plant.watering .drop:nth-child(3) { animation-delay: .3s; }
+  @keyframes drip { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(120px); } }
+
+  /* catch */
+  .field {
+    position: relative; height: 300px; border-radius: 16px; overflow: hidden; display: grid; place-items: center;
+    background: linear-gradient(#eef4e6, #f9eef0); touch-action: manipulation;
+  }
+  .petal { position: absolute; top: -50px; width: 48px; height: 48px; border: 0; background: none; padding: 7px; animation: fall var(--d) linear forwards; }
+  .petal svg { width: 100%; height: 100%; animation: twirl 1.8s ease-in-out infinite alternate; }
+  .petal.got { animation-play-state: paused; pointer-events: none; }
+  .petal.got svg { animation: got .4s ease forwards; }
+  @keyframes fall { to { transform: translate(var(--dx), 370px); } }
+  @keyframes twirl { from { transform: rotate(-35deg); } to { transform: rotate(35deg); } }
+  @keyframes got { to { transform: scale(1.9); opacity: 0; } }
+  .count { margin: 12px 0 0; font-weight: 700; color: var(--soft); }
+
+  /* polaroids */
+  .wall { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 14px; margin-top: 10px; }
+  .pol { border: 0; background: none; padding: 0; perspective: 900px; }
+  .pol:nth-child(odd) { transform: rotate(-3deg); } .pol:nth-child(even) { transform: rotate(2.5deg); margin-top: 10px; }
+  .pol .in { position: relative; display: block; transition: transform .7s ease; transform-style: preserve-3d; aspect-ratio: 4 / 5; }
+  .pol[aria-pressed="true"] .in { transform: rotateY(180deg); }
+  .pol .face {
+    position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: #fff;
+    padding: 9px 9px 0; box-shadow: 0 6px 18px rgba(0, 0, 0, .13); display: flex; flex-direction: column;
+  }
+  .pol .photo { flex: 1; background: linear-gradient(160deg, #f8dfe4, #e3ecd8); overflow: hidden; display: grid; place-items: center; }
+  .pol .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .pol .photo svg { width: 46%; }
+  .pol .cap { font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 1.15rem; padding: 6px 0 8px; }
+  .pol .back { transform: rotateY(180deg); padding: 16px; justify-content: center; font-size: .98rem; background: #fffdf6; }
+  .tapnote { font-size: .85rem; color: var(--soft); margin-top: 16px; }
+
+  /* end */
+  .end { text-align: center; padding: 30px 0 0; }
+  .end p { font-family: "Cormorant Garamond", serif; font-size: 1.7rem; font-style: italic; line-height: 1.3; margin: 10px auto; max-width: 18ch; }
+  .end .sig { color: var(--rose); }
+  .meadow { display: block; width: 100%; height: 120px; margin-top: 10px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    .sky { display: none; }
+    .petal { animation-duration: var(--d) !important; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs">
+  <symbol id="heart" viewBox="0 0 32 30"><path d="M16 28S2 19.5 2 10.2A7.2 7.2 0 0 1 16 7.6 7.2 7.2 0 0 1 30 10.2C30 19.5 16 28 16 28Z" fill="#d95f7a"/></symbol>
+  <symbol id="petal" viewBox="0 0 40 40"><path d="M20 3C31 11 31 28 20 37C9 28 9 11 20 3Z" fill="currentColor"/><path d="M20 8V32" stroke="rgba(255,255,255,.5)" stroke-width="1.5"/></symbol>
+  <symbol id="bfly" viewBox="0 0 40 40">
+    <path class="wing l" d="M20 20C14 6 2 6 4 16c1 5 8 6 16 4ZM20 21c-8 0-13 4-11 9 2 4 8 1 11-9Z" fill="currentColor"/>
+    <path class="wing r" d="M20 20c6-14 18-14 16-4-1 5-8 6-16 4Zm0 1c8 0 13 4 11 9-2 4-8 1-11-9Z" fill="currentColor"/>
+    <rect x="19" y="13" width="2" height="16" rx="1" fill="#3f3a33"/>
+  </symbol>
+</defs></svg>
+
+<div class="sky" aria-hidden="true">
+<div class="bfly b1" style="color:#f0a8b8"><svg><use href="#bfly"/></svg></div>
+<div class="bfly b2" style="color:#c3afe0"><svg><use href="#bfly"/></svg></div>
+<div class="bfly b3" style="color:#f4c96b"><svg><use href="#bfly"/></svg></div>
+</div>
+
+<main>
+  <header class="hero">
+    <div class="hero-flowers" id="hero-flowers"></div>
+    <h1>Hi Marioumy</h1>
+    <p>Rough day? I planted you a little garden. Everything in it is just for you.</p>
+    <div class="sig">Omar</div>
+    <div class="hint">scroll down, slowly ↓</div>
+  </header>
+
+  <section class="card" aria-labelledby="h-hug">
+    <span class="tag">first things first</span>
+    <h2 id="h-hug">A hug from me</h2>
+    <p class="sub">Press and hold the heart until it fills up.</p>
+    <div class="hug-wrap">
+      <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="46" fill="none" stroke="#f3d3da" stroke-width="5"/>
+        <circle id="hug-ring" cx="50" cy="50" r="46" fill="none" stroke="#d95f7a" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>
+      </svg>
+      <button id="hug" aria-label="Hold for a hug"><svg><use href="#heart"/></svg><span>hold me</span></button>
+    </div>
+    <p class="msg" id="hug-msg" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-mood">
+    <span class="tag">tell me</span>
+    <h2 id="h-mood">How are you feeling?</h2>
+    <p class="sub">Tap one. I'll answer.</p>
+    <div class="moods" id="moods"></div>
+    <div id="mood-out" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-bq">
+    <span class="tag">pick your flowers</span>
+    <h2 id="h-bq">Build your bouquet</h2>
+    <p class="sub">I can't hand you flowers right now, so make your own. Tap to add.</p>
+    <svg class="bq-stage" viewBox="0 0 300 350" role="img" aria-label="Your bouquet">
+      <path id="wrap-back" d="M40 150 L260 150 L174 330 L126 330Z" fill="#d9b38c" opacity=".7"/>
+      <g id="stems"></g>
+      <g id="heads"></g>
+      <path id="wrap-front" d="M58 190 L242 190 L174 332 L126 332Z" fill="#d9b38c"/>
+      <path d="M58 190 L150 332 M242 190 L150 332" stroke="rgba(0,0,0,.08)" stroke-width="2" fill="none"/>
+      <g id="ribbon" fill="#d95f7a">
+        <path d="M150 288c-18-16-34-10-30 2s22 6 30-2Zm0 0c18-16 34-10 30 2s-22 6-30-2Z"/>
+        <path d="M148 290l-14 30 10-4 6 8Zm4 0l14 30-10-4-6 8Z"/>
+        <circle cx="150" cy="289" r="6"/>
+      </g>
+      <text id="bq-empty" x="150" y="110" text-anchor="middle" fill="#8a9884" font-size="14" font-family="Nunito">tap a flower below</text>
+    </svg>
+    <div class="palette" id="palette"></div>
+    <div class="wraps" id="wraps"><span>Wrap:</span></div>
+    <div class="row">
+      <button class="btn ghost" id="bq-clear">Start over</button>
+      <button class="btn" id="bq-done" disabled>It's ready</button>
+    </div>
+    <p class="msg" id="bq-msg" aria-live="polite"></p>
+    <div id="bq-card"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-jar">
+    <span class="tag">for whenever you need one</span>
+    <h2 id="h-jar">The compliment jar</h2>
+    <p class="sub">Tap the jar. It never runs out.</p>
+    <button id="jar" aria-label="Shake the jar for a compliment">
+      <svg viewBox="0 0 120 150" aria-hidden="true">
+        <rect x="34" y="6" width="52" height="16" rx="4" fill="#c9a37a"/>
+        <rect x="30" y="20" width="60" height="8" rx="3" fill="#b38b62"/>
+        <path d="M28 28h64c10 0 16 8 16 18v84c0 10-8 16-18 16H30c-10 0-18-6-18-16V46c0-10 6-18 16-18Z" fill="rgba(214,234,224,.55)" stroke="#9fbfae" stroke-width="2.5"/>
+        <g id="jar-notes"></g>
+        <path d="M24 52c0-8 4-12 10-12" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" opacity=".8"/>
+      </svg>
+    </button>
+    <div id="jar-out" aria-live="polite"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-grow">
+    <span class="tag">grow something</span>
+    <h2 id="h-grow">Plant a seed</h2>
+    <p class="sub">Plant it, water it, and watch what happens.</p>
+    <svg class="plant" id="plant" data-stage="0" viewBox="0 0 200 225" role="img" aria-label="A little flower pot">
+      <g class="drops" fill="#8cc4e6"><path class="drop" d="M84 14q5 7 0 10q-5-3 0-10Z"/><path class="drop" d="M100 4q5 7 0 10q-5-3 0-10Z"/><path class="drop" d="M116 14q5 7 0 10q-5-3 0-10Z"/></g>
+      <path class="stem" d="M100 152C95 124 105 96 100 66" stroke="#5f8a4f" stroke-width="4" fill="none" stroke-linecap="round" pathLength="1" stroke-dasharray="1"/>
+      <path class="leaf l" d="M99 124q-24-16-34-4q14 14 34 4Z" fill="#7da86a"/>
+      <path class="leaf r" d="M101 100q24-16 34-4q-14 14-34 4Z" fill="#7da86a"/>
+      <ellipse class="bud" cx="100" cy="62" rx="7" ry="11" fill="#e8798f"/>
+      <g transform="translate(100 60)"><g class="bloom"><use id="bloom-use" href="#f-peony" x="-36" y="-36" width="72" height="72"/></g></g>
+      <ellipse class="seed" cx="100" cy="150" rx="6" ry="4" fill="#8a6a3e"/>
+      <rect x="48" y="150" width="104" height="16" rx="4" fill="#b5734f"/>
+      <ellipse cx="100" cy="152" rx="46" ry="5" fill="#6b4a33"/>
+      <path d="M56 166h88l-10 54H66Z" fill="#c98a63"/>
+      <path d="M70 186q30 8 60 0" stroke="#e0a983" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </svg>
+    <button class="btn" id="grow">Plant the seed</button>
+    <p class="msg" id="grow-msg" aria-live="polite"></p>
+    <div id="grow-out"></div>
+  </section>
+
+  <section class="card" aria-labelledby="h-catch">
+    <span class="tag">a tiny calm game</span>
+    <h2 id="h-catch">Catch the petals</h2>
+    <p class="sub">Tap the falling petals. No rush, no losing.</p>
+    <div class="field" id="field"><button class="btn" id="catch-start">Start</button></div>
+    <p class="count" id="catch-count" aria-live="polite">0 caught</p>
+    <p class="msg" id="catch-msg" aria-live="polite"></p>
+  </section>
+
+  <section class="card" aria-labelledby="h-wall">
+    <span class="tag">us</span>
+    <h2 id="h-wall">Our little wall</h2>
+    <div class="wall" id="wall"></div>
+    <p class="tapnote">Tap a photo to turn it over.</p>
+  </section>
+
+  <footer class="end">
+    <p>Whatever today felt like, you are so loved.</p>
+    <p class="sig">Omar</p>
+    <svg class="meadow" id="meadow" viewBox="0 0 400 120" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  </footer>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const rand = (a, b) => a + Math.random() * (b - a);
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ---------- words (edit these) ---------- */
+const HUG_LINES = [
+  "Hug delivered. Squeezing you from here.",
+  "Another one? Always. Hug delivered.",
+  "That one was extra tight. Feel better?",
+  "Unlimited hugs. Take as many as you want.",
+];
+const COMPLIMENTS = [
+  "You make everything around you prettier.",
+  "Your smile fixes my whole day.",
+  "You're the softest, kindest heart I know.",
+  "Your taste in everything is perfect. Me included.",
+  "You're beautiful, even on your tired days. Especially then.",
+  "Talking to you is my favorite part of the day.",
+  "You're stronger than you feel right now.",
+  "You make me want to be better.",
+  "I'm so proud of you. Always.",
+  "Your laugh is my favorite sound in the world.",
+  "You deserve every good thing, and then some.",
+  "You're my favorite person, Marioumy.",
+];
+const GROW_FLOWERS = ["peony", "sunflower", "rose"];
+const GROW_LINES = [
+  "Like this little flower, you keep growing more beautiful.",
+  "Bad days pass. You always bloom again.",
+  "Grown with love, just for you.",
+];
+const CATCH_LINES = [
+  "You're so good at this.",
+  "Okay, show-off. I love it.",
+  "You caught me too, a long time ago.",
+  "Breathe, smile. You're doing great.",
+  "You officially win. Prize: me.",
+];
+const MOODS = [
+  ["😔", "Sad", "Come here. I wish I could hug you right now. It's okay to be sad. I'm not going anywhere."],
+  ["😴", "Tired", "Rest, my love. Close your eyes for a bit. Everything else can wait."],
+  ["😣", "Stressed", "Breathe with me: in… and out. You've handled every hard thing so far. You'll handle this too."],
+  ["😤", "Cranky", "Cranky is allowed. Want me to bring snacks and say nothing? Deal."],
+  ["🙂", "Okay", "Okay is good. Let's make it great. Go grab something sweet, on me."],
+  ["😊", "Happy", "That makes me so happy. Your smile is my favorite thing in the world."],
+];
+const MEMORIES = [ // photo1.jpg ... photo4.jpg next to this file
+  ["us", "The day I realised I was in trouble. The good kind."],
+  ["that smile", "My favorite smile in the whole world."],
+  ["my person", "Proof that every day is better with you in it."],
+  ["again soon?", "Can we go back here soon? Just us."],
+];
+
+/* ---------- flowers ---------- */
+const petals = (n, rx, ry, d, c) => Array.from({ length: n }, (_, i) =>
+  `<ellipse cy="-${d}" rx="${rx}" ry="${ry}" fill="${c}" transform="rotate(${(i * 360) / n})"/>`).join("");
+const FLOWERS = {
+  rose: ["Rose", petals(5, 9, 10, 7, "#d95f7a") + '<circle r="9.5" fill="#e8798f"/><path d="M-5-1a5 5 0 0 1 10 0a3.6 3.6 0 0 1-7.2 0a2.2 2.2 0 0 1 4.4 0" fill="none" stroke="#b6435e" stroke-width="1.6"/>'],
+  peony: ["Peony", petals(9, 7, 9, 8, "#f6bccb") + '<circle r="11" fill="#f2a3b6"/><circle r="6.5" fill="#ea879f"/><circle r="2.5" fill="#f6bccb"/>'],
+  tulip: ["Tulip", '<path d="M-12-6Q-13 12 0 15Q13 12 12-6L6 1 0-12-6 1Z" fill="#f08a73"/><path d="M-6 1 0-12 6 1Q0 6-6 1Z" fill="#e2705a"/>'],
+  daisy: ["Daisy", petals(13, 3.6, 9.5, 9, "#ffffff\" stroke=\"#ddd5c2\" stroke-width=\".8") + '<circle r="6" fill="#f2c14e"/>'],
+  sunflower: ["Sunflower", petals(14, 4, 10, 11, "#f5c242") + '<circle r="7.5" fill="#7a4a22"/><circle r="4" fill="#5e3818"/>'],
+  lavender: ["Lavender", Array.from({ length: 7 }, (_, i) =>
+    `<ellipse cx="${i % 2 ? 3 : -3}" cy="${-16 + i * 5}" rx="3.6" ry="5" fill="${i % 2 ? "#a58bd1" : "#9277c4"}"/>`).join("")],
+};
+$("defs").insertAdjacentHTML("beforeend", Object.entries(FLOWERS).map(([k, [, svg]]) =>
+  `<symbol id="f-${k}" viewBox="-20 -20 40 40" overflow="visible">${svg}</symbol>`).join(""));
+const flowerSvg = (k) => `<svg viewBox="0 0 40 40" aria-hidden="true"><use href="#f-${k}"/></svg>`;
+$("hero-flowers").innerHTML = ["daisy", "rose", "sunflower", "peony", "lavender"].map(flowerSvg).join("");
+
+/* ---------- hold to hug ---------- */
+let hp = 0, holding = false, hugDone = false, hugRunning = false, hugLast = 0, hugCount = 0;
+const hug = $("hug"), ring = $("hug-ring");
+function paintHug() { ring.style.strokeDashoffset = 1 - hp; hug.style.setProperty("--s", 1 + hp * 0.15); }
+function hugLoop(t) {
+  const dt = hugLast ? Math.min(0.25, (t - hugLast) / 1000) : 0; hugLast = t;
+  if (hugDone) { hugRunning = false; return; }
+  hp = Math.max(0, Math.min(1, hp + (holding ? dt / 1.8 : -dt / 0.6)));
+  paintHug();
+  if (hp >= 1) return hugged();
+  if (holding || hp > 0) requestAnimationFrame(hugLoop); else hugRunning = false;
+}
+function kickHug() { if (!hugRunning) { hugRunning = true; hugLast = 0; requestAnimationFrame(hugLoop); } }
+function hugStart() { if (hugDone) return; holding = true; $("hug-msg").textContent = "Keep holding…"; kickHug(); }
+function hugStop() { holding = false; if (!hugDone && hp < 1) $("hug-msg").textContent = hp > 0 ? "Don't let go yet." : ""; kickHug(); }
+function hugged() {
+  hugDone = true; hugRunning = false; holding = false;
+  $("hug-msg").textContent = HUG_LINES[hugCount++ % HUG_LINES.length];
+  burst(hug, ["heart", "f-daisy", "f-rose", "f-peony"]);
+  setTimeout(() => { hugDone = false; hp = 0; paintHug(); }, 2600);
+}
+hug.addEventListener("pointerdown", (e) => { try { hug.setPointerCapture(e.pointerId); } catch {} hugStart(); });
+["pointerup", "pointercancel", "lostpointercapture"].forEach((ev) => hug.addEventListener(ev, hugStop));
+hug.addEventListener("contextmenu", (e) => e.preventDefault());
+hug.addEventListener("keydown", (e) => { if ((e.key === " " || e.key === "Enter") && !e.repeat) { e.preventDefault(); hugStart(); } });
+hug.addEventListener("keyup", (e) => { if (e.key === " " || e.key === "Enter") hugStop(); });
+
+function burst(el, ids) {
+  if (reduce) return;
+  const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < 22; i++) {
+    const a = rand(0, Math.PI * 2), d = rand(80, 190);
+    const s = document.createElement("div");
+    s.className = "burst";
+    s.innerHTML = `<svg viewBox="${ids[i % ids.length] === "heart" ? "0 0 32 30" : "0 0 40 40"}" width="100%" height="100%"><use href="#${ids[i % ids.length]}"/></svg>`;
+    s.style.cssText = `left:${cx - 15}px;top:${cy - 15}px;--x:${Math.cos(a) * d}px;--y:${Math.sin(a) * d}px;--r:${rand(-180, 180)}deg`;
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1700);
+  }
+}
+
+/* ---------- bouquet ---------- */
+const SLOTS = [[150, 100], [112, 118], [188, 118], [130, 72], [170, 72], [86, 150], [214, 150], [150, 140], [150, 44], [108, 162], [192, 162]];
+const WRAPS = [["Kraft", "#d9b38c"], ["Blush", "#f3c6cf"], ["Sage", "#b9cdb0"], ["Lilac", "#d6c7ea"]];
+let picks = [];
+$("palette").innerHTML = Object.entries(FLOWERS).map(([k, [name]]) =>
+  `<button data-k="${k}" aria-label="Add a ${name.toLowerCase()}">${flowerSvg(k)}${name}</button>`).join("");
+$("wraps").insertAdjacentHTML("beforeend", WRAPS.map(([n, c], i) =>
+  `<button data-c="${c}" style="background:${c}" aria-label="${n} wrap" aria-pressed="${i === 0}"></button>`).join(""));
+function drawBouquet(popLast) {
+  let stems = "", heads = "";
+  picks.forEach((p, i) => {
+    const [x, y] = SLOTS[i], mx = (x + 150) / 2, my = (y + 300) / 2, side = x < 150 ? -1 : 1;
+    stems += `<path d="M${x} ${y} Q${mx + side * 4} ${my} 150 300" stroke="#5f8a4f" stroke-width="3" fill="none"/>` +
+      `<ellipse cx="${mx + side * 7}" cy="${my}" rx="10" ry="4" fill="#7da86a" transform="rotate(${side * 35} ${mx + side * 7} ${my})"/>`;
+    heads = `<g transform="translate(${x} ${y}) rotate(${p.r}) scale(1.5)"><g class="${popLast && i === picks.length - 1 ? "pop" : ""}"><use href="#f-${p.k}" width="40" height="40" x="-20" y="-20"/></g></g>` + heads;
+  });
+  $("stems").innerHTML = stems; $("heads").innerHTML = heads;
+  $("bq-empty").style.display = picks.length ? "none" : "";
+  $("bq-done").disabled = !picks.length;
+}
+$("palette").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (picks.length >= SLOTS.length) { $("bq-msg").textContent = "It's full. Just like my heart."; return; }
+  picks.push({ k: b.dataset.k, r: rand(-15, 15) });
+  $("bq-msg").textContent = picks.length === 1 ? "Gorgeous. Keep going." : picks.length === 6 ? "This is looking so pretty." : "";
+  $("bq-card").innerHTML = "";
+  drawBouquet(true);
+});
+$("wraps").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-c]"); if (!b) return;
+  $("wraps").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  $("wrap-front").setAttribute("fill", b.dataset.c); $("wrap-back").setAttribute("fill", b.dataset.c);
+});
+$("bq-clear").addEventListener("click", () => { picks = []; $("bq-msg").textContent = ""; $("bq-card").innerHTML = ""; drawBouquet(); });
+$("bq-done").addEventListener("click", () => {
+  $("bq-msg").textContent = "";
+  $("bq-card").innerHTML = `<div class="gift-card">A bouquet almost as pretty as you.<br>The real one is coming soon.<b>Omar</b></div>`;
+  burst($("bq-done"), ["f-daisy", "f-rose", "f-tulip", "f-peony"]);
+});
+drawBouquet();
+
+/* ---------- compliment jar ---------- */
+const NOTE_COLORS = ["#fff1a8", "#f9c9d3", "#cfe3c4", "#dcd0f0", "#ffd9b5"];
+$("jar-notes").innerHTML = Array.from({ length: 16 }, (_, i) =>
+  `<rect x="${rand(24, 80)}" y="${rand(72, 128)}" width="16" height="10" rx="2" fill="${NOTE_COLORS[i % 5]}" transform="rotate(${rand(-40, 40)} ${60} ${100})"/>`).join("");
+let deck = [];
+$("jar").addEventListener("click", () => {
+  const jar = $("jar"); jar.classList.remove("shake"); void jar.offsetWidth; jar.classList.add("shake");
+  if (!deck.length) deck = shuffle([...COMPLIMENTS]);
+  const line = deck.pop();
+  setTimeout(() => { $("jar-out").innerHTML = `<div class="note">${line}</div>`; }, reduce ? 0 : 450);
+});
+
+/* ---------- plant a seed ---------- */
+let stage = 0, round = 0, growBusy = false;
+const plant = $("plant"), growBtn = $("grow");
+const GROW_BTN = ["Plant the seed", "Water it", "Water it again", "One more drop", "Grow another"];
+const GROW_MSG = ["", "Now give it some water.", "It's growing! A little more.", "Almost there…"];
+growBtn.addEventListener("click", () => {
+  if (growBusy) return;
+  if (stage === 4) { stage = 0; round++; $("grow-out").innerHTML = ""; }
+  else {
+    stage++;
+    if (stage > 1) { plant.classList.remove("watering"); void plant.offsetWidth; plant.classList.add("watering"); }
+  }
+  if (stage === 4) $("bloom-use").setAttribute("href", "#f-" + GROW_FLOWERS[round % GROW_FLOWERS.length]);
+  plant.dataset.stage = stage;
+  growBtn.textContent = GROW_BTN[stage];
+  $("grow-msg").textContent = GROW_MSG[stage] || "";
+  growBusy = true; setTimeout(() => { growBusy = false; }, reduce ? 0 : 900);
+  if (stage === 4) setTimeout(() => {
+    $("grow-out").innerHTML = `<div class="gift-card">${GROW_LINES[round % GROW_LINES.length]}<b>Omar</b></div>`;
+    burst(plant, ["f-" + GROW_FLOWERS[round % GROW_FLOWERS.length], "heart"]);
+  }, reduce ? 0 : 900);
+});
+
+/* ---------- catch the petals ---------- */
+const PETAL_COLORS = ["#f2a3b6", "#e8798f", "#f6bccb", "#f7c9a8", "#c3afe0"];
+let caught = 0, fieldOn = false, petalTimer = null;
+const field = $("field");
+new IntersectionObserver(([e]) => { fieldOn = e.isIntersecting; }).observe(field);
+function catchPetal(e) {
+  const b = e.currentTarget; if (b.classList.contains("got")) return;
+  b.classList.add("got"); setTimeout(() => b.remove(), 450);
+  caught++; $("catch-count").textContent = `${caught} caught`;
+  if (caught % 10 === 0) $("catch-msg").textContent = `${caught} petals! ${CATCH_LINES[(caught / 10 - 1) % CATCH_LINES.length]}`;
+}
+function spawnPetal() {
+  if (!fieldOn || document.hidden) return;
+  const b = document.createElement("button");
+  b.className = "petal"; b.setAttribute("aria-label", "Catch this petal");
+  b.style.cssText = `left:${rand(0, field.clientWidth - 48)}px;--d:${rand(4.5, 7)}s;--dx:${rand(-40, 40)}px;color:${PETAL_COLORS[Math.floor(rand(0, PETAL_COLORS.length))]}`;
+  b.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true"><use href="#petal"/></svg>';
+  b.addEventListener("pointerdown", catchPetal); b.addEventListener("click", catchPetal);
+  b.addEventListener("animationend", (e) => { if (e.animationName === "fall") b.remove(); });
+  field.appendChild(b);
+}
+$("catch-start").addEventListener("click", () => {
+  $("catch-start").remove(); spawnPetal();
+  petalTimer = setInterval(spawnPetal, 650);
+});
+
+/* ---------- mood ---------- */
+$("moods").innerHTML = MOODS.map(([emo, name], i) =>
+  `<button data-i="${i}" aria-pressed="false"><span aria-hidden="true">${emo}</span>${name}</button>`).join("");
+$("moods").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  $("moods").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  $("mood-out").innerHTML = `<div class="note mood-note"><svg class="beat" viewBox="0 0 32 30" aria-hidden="true"><use href="#heart"/></svg>${MOODS[b.dataset.i][2]}</div>`;
+});
+
+
+/* ---------- polaroids ---------- */
+$("wall").innerHTML = MEMORIES.map(([cap, back], i) =>
+  `<button class="pol" aria-pressed="false" aria-label="Photo: ${cap}. Tap to turn over">
+     <span class="in">
+       <span class="face"><span class="photo"><img src="photo${i + 1}.jpg" alt="" onerror="this.replaceWith(document.createRange().createContextualFragment(flowerSvg('${["rose", "daisy", "peony", "sunflower"][i]}')))"></span><span class="cap">${cap}</span></span>
+       <span class="face back">${back}</span>
+     </span>
+   </button>`).join("");
+$("wall").addEventListener("click", (e) => {
+  const p = e.target.closest(".pol"); if (p) p.setAttribute("aria-pressed", p.getAttribute("aria-pressed") !== "true");
+});
+
+/* ---------- meadow ---------- */
+const kinds = Object.keys(FLOWERS);
+$("meadow").innerHTML = '<path d="M0 120V96q50-14 100-4t100-2 100 0 100 4V120Z" fill="#b9cdb0"/>' + Array.from({ length: 26 }, (_, i) => {
+  const x = 8 + i * 15 + rand(-4, 4), h = rand(30, 70), k = kinds[i % kinds.length];
+  return `<path d="M${x} 112Q${x + rand(-6, 6)} ${112 - h / 2} ${x} ${112 - h}" stroke="#6f9a5d" stroke-width="2" fill="none"/>` +
+    `<use href="#f-${k}" x="${x - 9}" y="${112 - h - 9}" width="18" height="18"/>`;
+}).join("");
+</script>
+</body>
+</html>
