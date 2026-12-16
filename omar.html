@@ -36,13 +36,22 @@
 <script>
 const RELAY = "https://garden-relay.omarabughaly27224.workers.dev/"; // Cloudflare relay -> her ntfy channel
 const status = document.getElementById("status");
+// ntfy sometimes rate-limits Cloudflare's shared servers (429), so retry a few times.
+async function relay(body) {
+  for (let i = 0; i < 4; i++) {
+    try {
+      const r = await fetch(RELAY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (r.ok) return true;
+    } catch {}
+    await new Promise((res) => setTimeout(res, 1200 * (i + 1)));
+  }
+  return false;
+}
+
 document.querySelectorAll("button").forEach((b) => b.addEventListener("click", async () => {
   const what = b.dataset.what;
   b.disabled = true; status.textContent = "Sending…";
-  try {
-    const r = await fetch(RELAY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to: "her", what }) });
-    status.textContent = r.ok ? `Sent! Your ${what} is on its way.` : `Couldn't send (error ${r.status}). Try again in a minute.`;
-  } catch { status.textContent = "Couldn't reach the relay. Try again in a minute."; }
+  status.textContent = (await relay({ to: "her", what })) ? `Sent! Your ${what} is on its way.` : "Couldn't send right now. Try again in a minute.";
   setTimeout(() => { b.disabled = false; }, 1500);
 }));
 </script>

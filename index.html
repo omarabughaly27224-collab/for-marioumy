@@ -449,9 +449,18 @@ $("hero-flowers").innerHTML = ["daisy", "rose", "sunflower", "peony", "lavender"
 /* ---------- tap for hug / kiss ---------- */
 // Phone alert to Omar on each tap: goes through our Cloudflare relay to ntfy (ntfy refuses direct posts from web pages).
 const RELAY = "https://garden-relay.omarabughaly27224.workers.dev/";
-function notify(what) {
-  fetch(RELAY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to: "omar", what }) }).catch(() => {});
+// ntfy sometimes rate-limits Cloudflare's shared servers (429), so retry a few times.
+async function relay(body) {
+  for (let i = 0; i < 4; i++) {
+    try {
+      const r = await fetch(RELAY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (r.ok) return true;
+    } catch {}
+    await new Promise((res) => setTimeout(res, 1200 * (i + 1)));
+  }
+  return false;
 }
+function notify(what) { relay({ to: "omar", what }); }
 function makeHold(id, lines, ids, what) {
   const btn = $(id), ring = $(id + "-ring"), msg = $(id + "-msg");
   let done = false, count = 0;
