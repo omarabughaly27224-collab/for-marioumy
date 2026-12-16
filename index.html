@@ -447,13 +447,10 @@ const flowerSvg = (k) => `<svg viewBox="0 0 40 40" aria-hidden="true"><use href=
 $("hero-flowers").innerHTML = ["daisy", "rose", "sunflower", "peony", "lavender"].map(flowerSvg).join("");
 
 /* ---------- tap for hug / kiss ---------- */
-// Phone alert to Omar on each tap (ntfy.sh, free). Anyone with the channel name can read it, so it's random.
-const OMAR_TOPIC = "garden-o-cf4b6929a6963d2c";
+// Phone alert to Omar on each tap: goes through our Cloudflare relay to ntfy (ntfy refuses direct posts from web pages).
+const RELAY = "https://garden-relay.omarabughaly27224.workers.dev/";
 function notify(what) {
-  fetch("https://ntfy.sh/" + OMAR_TOPIC, {
-    method: "POST", body: `She just tapped the ${what} button.`,
-    headers: { Title: `Marioumy sent you a ${what}`, Tags: what === "kiss" ? "kiss" : "hugging_face" },
-  }).catch(() => {});
+  fetch(RELAY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to: "omar", what }) }).catch(() => {});
 }
 function makeHold(id, lines, ids, what) {
   const btn = $(id), ring = $(id + "-ring"), msg = $(id + "-msg");

@@ -34,20 +34,15 @@
   </div>
   <p id="status" aria-live="polite"></p>
 <script>
-const HER_TOPIC = "garden-m-051e99eef7fd8274"; // her ntfy channel (random so nobody guesses it)
-const GARDEN = "https://omarabughaly27224-collab.github.io/for-marioumy/";
+const RELAY = "https://garden-relay.omarabughaly27224.workers.dev/"; // Cloudflare relay -> her ntfy channel
 const status = document.getElementById("status");
-const LINES = { hug: "A big, long one. Tap to open your garden.", kiss: "Mwah. Tap to open your garden." };
 document.querySelectorAll("button").forEach((b) => b.addEventListener("click", async () => {
   const what = b.dataset.what;
   b.disabled = true; status.textContent = "Sending…";
   try {
-    const r = await fetch("https://ntfy.sh/" + HER_TOPIC, {
-      method: "POST", body: LINES[what],
-      headers: { Title: `YOUR MAN sent you a ${what}`, Tags: what === "kiss" ? "kiss" : "hugging_face", Click: GARDEN },
-    });
+    const r = await fetch(RELAY, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to: "her", what }) });
     status.textContent = r.ok ? `Sent! Your ${what} is on its way.` : `Couldn't send (error ${r.status}). Try again in a minute.`;
-  } catch { status.textContent = "Couldn't reach ntfy. Try again in a minute."; }
+  } catch { status.textContent = "Couldn't reach the relay. Try again in a minute."; }
   setTimeout(() => { b.disabled = false; }, 1500);
 }));
 </script>
